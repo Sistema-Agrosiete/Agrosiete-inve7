@@ -1,0 +1,26 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSuperAdmin() {
+      return request.auth.token.email == 'tomcarsson@gmail.com';
+    }
+
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth.uid == userId || isSuperAdmin();
+      allow delete: if isSuperAdmin();
+    }
+
+    match /fincas/{fincaId} {
+      allow read: if request.auth != null;
+      allow write: if isSuperAdmin();
+    }
+
+    match /soportes/{soporteId} {
+      allow get, create, update, delete: if request.auth != null;
+      allow list: if request.auth != null;
+    }
+  }
+}
